@@ -1,0 +1,135 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DTV Biology • Tuần hoàn máu và trao đổi khí</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061628;color:white;font:16px Arial}main{width:min(100%,1200px,calc((100vh - 145px)*1.778));min-width:min(100%,640px);margin:auto}canvas{cursor:pointer;width:100%;display:block}nav,footer{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px}button,select{font:inherit;background:#16334a;border:1px solid #345168;color:white;border-radius:9px;cursor:pointer;padding:10px}button:hover{border-color:#59ebcf}nav button{flex:auto;font-size:15px}button.on,#play{background:#58e5ca;color:#06273a;font-weight:bold}input{flex:1;min-width:90px;accent-color:#58e5ca}#time{font-variant-numeric:tabular-nums}@media(max-width:680px){button,select,nav button{font-size:13px;padding:8px}footer{gap:4px}}
+main{container-type:inline-size}nav{gap:4px;padding:5px 6px 2px;align-items:stretch}nav button{flex:auto;font:bold 14px/17px Arial;padding:5px 4px;white-space:nowrap}nav span{display:block;color:#bce0f5;font:normal 12px/16px Arial}nav .on span{color:#093f49}@container(max-width:990px){nav button{font-size:13px;padding-inline:3px}}@container(max-width:880px){nav button{flex:1 1 18%;white-space:normal}}@container(max-width:535px){nav button{flex-basis:29%;font-size:12px}}@container(max-width:360px){nav button{flex-basis:44%}}</style><main><canvas id="cv" width="1280" height="720" aria-label="Tuần hoàn máu và trao đổi khí"></canvas><nav id="tabs"></nav><footer><button id="play">Ⅱ Tạm dừng</button><button id="reset" title="Xem từ đầu">↺</button><button id="backNt" title="Lùi một bước">◀ Bước</button><button id="nextNt" title="Tiến một bước">Bước ▶</button><input id="seek" aria-label="Thời gian" type=range min=0 max=66 step=.01 value=0><span id="time"></span><select id="speed" aria-label="Tốc độ"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button id="full" title="Toàn màn hình">⛶</button></footer></main>
+<script>
+const emblem=new Image();emblem.onload=()=>draw(t);emblem.src='data:image/webp;base64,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';
+const phases=[
+[0,'Tim phải','Right heart',3,'Máu nghèo O₂ từ cơ thể trở về tâm nhĩ phải, qua van ba lá xuống tâm thất phải.','Nhĩ phải','Thất phải'],
+[6,'Đến phổi','To the lungs',9,'Tâm thất phải co, đẩy máu nghèo O₂ theo động mạch phổi đến mạng mao mạch bao quanh phế nang.','Thất phải','Động mạch phổi'],
+[12,'Phóng to phổi','Alveoli',19,'O₂ từ phế nang khuếch tán vào máu và gắn với hemoglobin. CO₂ từ máu khuếch tán vào phế nang và được thở ra.'],
+[28,'Tim trái','Left heart',32,'Máu giàu O₂ theo tĩnh mạch phổi về tâm nhĩ trái, qua van hai lá xuống tâm thất trái.','Tĩnh mạch phổi','Nhĩ trái → Thất trái'],
+[36,'Đến mô','To the tissues',39,'Tâm thất trái co, đẩy máu giàu O₂ vào động mạch chủ. Máu theo các động mạch nhỏ hơn đến mao mạch ở mô.','Thất trái','Động mạch chủ'],
+[42,'Phóng to mô','Tissue cells',49,'O₂ rời hemoglobin, khuếch tán từ máu qua dịch mô vào tế bào. CO₂ do hô hấp tế bào tạo ra khuếch tán theo chiều ngược lại.'],
+[58,'Về tim','Venous return',62,'Máu nghèo O₂ từ mao mạch ở mô theo các tĩnh mạch, qua tĩnh mạch chủ về tâm nhĩ phải. Hai vòng tuần hoàn hoạt động đồng thời.','Tĩnh mạch chủ','Nhĩ phải']];
+const c=cv.getContext('2d'),old='#84caff',fresh='#55ecc7',rna='#ffc35f',ink='#061628',white='#f3f9ff',soft='#c2d7e8',colors={A:'#63e6ae',T:'#ff8e9d',G:'#ffd05d',C:'#76bfff',U:'#dfadff'},comp={A:'T',T:'A',G:'C',C:'G'};
+let t=0,last=0,running=true;
+function text(s,x,y,n,color=white,align='center',w=700){c.fillStyle=color;c.textAlign=align;c.font=w+' '+n+'px Liberation Sans, Arial';c.fillText(s,x,y)}
+function bar(x,y,u,z,col,w=3){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,z);c.stroke()}
+function box(x,y,w,h,col,r=9){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+const blue='#449ffd',red='#ff6579',O='#67f8dc',C='#ffce65',pi=Math.PI;
+function oval(x,y,a,b,col,edge,w=2,angle=0){c.beginPath();c.ellipse(x,y,a,b,angle,0,pi*2);c.fillStyle=col;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}}
+function vec(x,y,u,z,col,w=4){let a=Math.atan2(z-y,u-x);bar(x,y,u,z,col,w);for(let q of [-.58,.58])bar(u,z,u-12*Math.cos(a+q),z-12*Math.sin(a+q),col,w)}
+function grad(x,u,a,b){let g=c.createLinearGradient(x,0,u,0);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function curve(s){let a=Math.max(0,Math.min(1,s));return a*a*(3-2*a)}
+function cell(x,y,r){oval(x,y,r,r*.72,'#274c62','#73c4af',3);oval(x-13,y-3,r*.31,r*.24,'#7868af','#c4b2ff');for(let i=0;i<4;i++)oval(x+r*.64*Math.cos(i*1.4),y+r*.44*Math.sin(i*1.4),7,3,'#ffb790',null,0,i)}
+function micro(lung,t){
+const a=lung?'Phế nang':'Tế bào mô',m=lung?1:-1;
+box(0,0,600,596,'#0e283f',24);
+text(lung?'Trao đổi khí ở phổi':'Trao đổi khí ở mô',24,42,29,white,'left');
+text('PHÓNG TO',575,39,16,fresh,'right');
+let g=grad(65,535,'#63172d','#f3384a');
+if(lung){
+box(19,62,562,157,'#173f5c',66);box(30,207,540,20,'#32718c');
+bar(32,221,568,221,'#96d3e3',5);
+for(let j=0;j<6;j++)oval(63+93*j,220,12,4,'#e1c1e8')
+}else{
+for(let j=0;j<4;j++)cell(88+j*140,124,68);
+box(25,180,550,50,'#183e50');
+text('Dịch mô',300,211,18,soft)
+}
+box(19,64,167,31,'#112b42',12);text(a,102,86,20,white);
+box(22,231,556,151,'#522e47',15);
+for(let y of [233,378]){
+bar(30,y,570,y,'#ee93aa',8);
+for(let j=0;j<5;j++)oval(67+j*110,y,14,5,'#aa597b')}
+c.save();c.beginPath();c.rect(28,239,544,133);c.clip();
+for(let j=0;j<7;j++){
+let x=(j*93+6510+m*t*43)%651-23,y=321+10*Math.sin(j*3+t);
+oval(x,y,36,18,g,'#ffa4ab',2,-.18);oval(x,y,18,8,'#58082370','#ffabb380',1,-.18)
+}c.restore();
+for(let h of [0,1]){
+let down=(h===0)===lung,col=h?C:O,x=h?426:174;
+for(let j=0;j<16;j++){
+let u=x-83+(j*37)%166+6*Math.sin(t*2+j),y=down?105+(j*23)%66:252+(j*13)%43;
+if(j>=12)y=down?270+j%3*11:120+j%3*11;
+oval(u,y+4*Math.sin(j+t*3),4,4,col)
+}
+vec(x,down?146:285,x,down?285:146,col,5);
+for(let j=0;j<5;j++){
+let f=(t*.29+j*.2)%1;if(j===4)f=1-f;
+oval(x+(j%2?28:-28)+8*Math.sin(19*f+j),down?145+154*f:299-154*f,6,6,col,ink,1)
+}
+box(x-42,105,84,31,'#061628');text(h?'CO₂':'O₂',x,129,23,col)
+}
+text('Mao mạch',300,263,18,white);vec(300-68*m,358,300+68*m,358,white,3);
+text('Nghèo O₂',32,412,19,soft,'left');text(lung?'Máu chảy →':'← Máu chảy',300,412,19,white);text('Giàu O₂',568,412,19,soft,'right');
+text('Mỗi khí khuếch tán ròng từ nơi có phân áp cao đến nơi có phân áp thấp.',300,446,16,soft,'center',500);
+text(lung?'O₂   Phế nang → Máu':'O₂   Máu → Tế bào',30,482,21,O,'left');text(lung?'CO₂   Máu → Phế nang':'CO₂   Tế bào → Máu',570,482,21,C,'right')
+}
+function wrap(s,x,y,w,n=21){
+let line='';for(let word of s.split(' ')){c.font=n+'px Liberation Sans, Arial';if(c.measureText(line+word).width>w){text(line,x,y,n,soft,'left',500);y+=n*1.31;line=''}line+=word+' ';}
+text(line,x,y,n,soft,'left',500)}
+function draw(v){
+let k=phases.findLastIndex(p=>p[0]<=v),p=phases[k],pulse=(1+Math.cos(2*pi*v))/2;
+c.lineCap='round';box(0,0,1280,720,ink,0);if(emblem.naturalWidth)c.drawImage(emblem,35,7,59,59);
+text('DTV Biology',106,45,21,fresh,'left');text('Tuần hoàn máu và trao đổi khí',266,48,31,white,'left');text('CIRCULATION  /  GAS EXCHANGE',1244,44,18,soft,'right');
+bar(34,74,1246,74,'#28445c',2);
+let P=[[240,339],[240,422],[116,422],[116,175],[525,175],[525,339],[396,339],[396,422],[593,422],[593,591],[46,591],[46,339],[240,339]],clock=[0,6,8,12,28,31,33,36,39,42,58,61,66];
+let lungs=grad(193,435,blue,red),tissue=grad(200,430,blue,red);
+for(let h of [-1,1]){
+c.save();c.translate(316,185);c.scale(h,1);c.beginPath();c.moveTo(12,48);c.bezierCurveTo(0,-110,107,-77,147,23);c.bezierCurveTo(169,91,27,55,12,48);c.fillStyle='#783f61';c.fill();c.strokeStyle='#f697b0';c.lineWidth=3;c.stroke();
+bar(0,-67,0,-37,soft,10);bar(0,-37,69,1,soft,7);bar(60,-4,100,-7,soft,4);bar(60,-4,89,34,soft,4);c.restore()}
+for(let i=0;i<5;i++)cell(150+i*83,590+Math.sin(i*3)*8,42);
+for(let r=0;r<12;r++){
+let [x,y]=P[r],[u,z]=P[r+1],col=r===3?lungs:r===9?tissue:r<3||r>9?blue:red;
+if(r===6||r===11)bar(x,y,u,z,ink,28);bar(x,y,u,z,col,18);
+if(r===3||r===9)for(let j of [-1,1]){
+c.beginPath();c.moveTo(142,y);c.bezierCurveTo(226,y+j*50,403,y+j*50,498,y);c.strokeStyle=col;c.lineWidth=5;c.stroke();
+for(let n=0;n<5;n++){let a=(n+(v*.68)%1)/5;if(r===9)a=1-a;
+oval(142*(1-a)**3+678*a*(1-a)**2+1209*a*a*(1-a)+498*a**3,y+j*150*a*(1-a),2.7,2.7,white)}}
+let len=Math.hypot(x-u,y-z),N=Math.ceil(len/64);
+for(let j=0;j<N;j++){let a=(j+(v*.92+.045*Math.sin(v*2*pi))%1)/N;oval(x+(u-x)*a,y+(z-y)*a,4,4,'#ffffffc0')}
+}
+for(let [x,y,a,b] of [[116,292,116,254],[525,237,525,275],[593,462,593,503],[46,520,46,477],[274,175,312,175],[356,591,317,591]])vec(x,y,a,b,white,3);
+box(174,292,288,178,'#622f49',50);
+for(let h of [0,1]){
+let x=240+h*156,col=h?red:blue;
+for(let b of [0,1]){
+let y=339+b*83,q=(b?pulse:1-pulse)*4;
+box(x-59+q,y-34+q,118-2*q,68-2*q,h?'#9b354e':'#1c5288',22);text((b?'Thất ':'Nhĩ ')+(h?'trái':'phải'),x,y+7,20)}
+vec(x,369,x,392,col,4)}
+text('PHỔI',318,108,20,fresh);text('MÔ CƠ THỂ',318,659,20,fresh);
+for(let [s,x,y] of [['ĐM phổi',174,277],['TM phổi',464,277],['TM chủ',107,507],['ĐM chủ',531,507]])text(s,x,y,18,soft);
+let r=Math.min(11,clock.findLastIndex(a=>a<=v)),f=(v-clock[r])/(clock[r+1]-clock[r]),[x,y]=P[r],[u,z]=P[r+1];
+oval(x+(u-x)*f,y+(z-y)*f,13,13,'#ffde5a44','#ffe16b',4);
+let lung=v<36,sy=lung?175:591,start=lung?12:42,zoom=curve((v-start)/1.3)*curve((start+16-v)/1.3);
+for(let [y0,title] of [[175,'Phổi'],[591,'Mô']]){
+box(488,y0-64,90,30,'#133c51',12);text('+ '+title,533,y0-42,18,fresh)}
+c.save();c.translate(647,91);
+box(0,0,600,596,'#0e283f',24);
+if(zoom<1){c.globalAlpha=1-zoom;
+let p=phases[k===2?(v<20?1:3):k===5?(v<50?4:6):k];
+text(p===phases[0]?'TIM • NỬA PHẢI':p===phases[1]?'VÒNG TUẦN HOÀN NHỎ':p===phases[3]?'TỪ PHỔI VỀ TIM':'VÒNG TUẦN HOÀN LỚN',32,50,19,fresh,'left');
+text(p[1],32,109,42,white,'left');text(p[2],32,147,23,soft,'left');
+box(28,178,544,141,'#163b52',17);
+text(p[5],300,218,25,white);vec(300,234,300,261,fresh);text(p[6],300,298,26,fresh);
+wrap(p[4],32,368,534,24);
+bar(30,485,570,485,'#30516b',2);
+text('Chọn + Phổi hoặc + Mô để xem khuếch tán.',30,531,22,fresh,'left');
+text('Vòng vàng chỉ vị trí đang theo dõi.',30,565,18,soft,'left')
+}
+c.restore();
+if(zoom>0){
+c.save();c.translate(316+(947-316)*zoom,sy+(389-sy)*zoom);c.scale(zoom,zoom);c.translate(-300,-298);micro(lung,v);wrap(p[4],25,518,550,20);c.restore()}
+bar(42,698,76,698,blue,7);text('Nghèo O₂',88,705,19,soft,'left');bar(216,698,250,698,red,7);text('Giàu O₂',263,705,19,soft,'left');text('Màu quy ước • Sơ đồ',612,705,17,soft,'right');
+[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i===k));seek.value=v;time.textContent=Math.floor(v)+' / 66 s';play.textContent=running?'Ⅱ Tạm dừng':'▶ Phát'}
+function jump(s){running=false;t=s;draw(t)}
+phases.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[1];let sub=document.createElement('span');sub.lang='en';sub.textContent=p[2];b.append(sub);b.onclick=()=>{if(i===2||i===5){t=p[0];running=true;draw(t)}else jump(p[3])};tabs.append(b)});
+let marks=[0,6,12,19,28,36,42,49,58,66];
+cv.onclick=ev=>{let r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*1280/r.width,y=(ev.clientY-r.top)*720/r.height;if(x<630&&y>80&&(y<255||y>515)){t=y<255?12:42;running=true;draw(t)}};
+backNt.onclick=()=>jump(marks.findLast(a=>a<t-.0001)??0);
+nextNt.onclick=()=>jump(marks.find(a=>a>t+.0001)??66);
+play.onclick=()=>{if(t>=66)t=0;running=!running;draw(t)};reset.onclick=()=>{t=0;running=true};seek.oninput=()=>jump(+seek.value);full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+function tick(now){if(running){t+=Math.min(.1,(now-last)/1000)*+speed.value;if(t>=66){t%=66}draw(t)}last=now;requestAnimationFrame(tick)}draw(0);requestAnimationFrame(tick)
+</script></html>
